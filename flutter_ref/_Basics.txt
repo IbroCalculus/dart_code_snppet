@@ -15,7 +15,8 @@ NOTE: It will be flutter screenutil for better UI adaptability across devices. C
 ==========================	Basic Template	==========================
 -------------- In main.dart ------------------------
 
-import 'package:flutter/material.dart';
+// import 'package:flutter/material.dart';          // This is the older way
+import 'package:material_ui/material_ui.dart';
 import 'login_screen.dart';
 
 void main() {
@@ -39,7 +40,8 @@ class MyApp extends StatelessWidget {
 
 ------------ In another dart file, ie login_screen.dart ---------------
 
-import 'package:flutter/material.dart';
+// import 'package:flutter/material.dart';          // This is the older way
+import 'package:material_ui/material_ui.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});

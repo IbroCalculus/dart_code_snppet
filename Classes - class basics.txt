@@ -7,7 +7,7 @@ class Person{
   int age;
   bool isMarried;
 
-  // Person(this.name, this.age, this.isMarried);                                 // Constructor with positional arguments
+  // Person(required this.name, required this.age, required this.isMarried);                                 // Constructor with positional arguments
   Person({required this.name, required this.age, required this.isMarried});       // Constructor with named arguments
 
   void printDetails(){
