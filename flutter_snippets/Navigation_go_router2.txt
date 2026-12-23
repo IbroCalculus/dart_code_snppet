@@ -1,0 +1,94 @@
+flutter pub add go_router
+  go_router: ^14.8.1
+
+
+------------------------
+router /
+  - route_path.dart
+  - go_router.dart
+
+
+------------------ route_path.dart ------------
+
+class RoutePath {
+  static String homePage = '/';
+  static String productDetailScreen = '/product_details';
+}
+
+
+
+------------------ go_router.dart ------------
+
+import 'package:flutter_tutorial/models/product.dart';
+import 'package:flutter_tutorial/pages/home_page.dart';
+import 'package:flutter_tutorial/pages/product_details_page.dart';
+import 'package:flutter_tutorial/router/route_path.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+final navKey = GlobalKey<NavigatorState>();
+
+final appRouter = GoRouter(
+  initialLocation: RoutePath.homePage,    // Initial (index) screen
+  navigatorKey: navKey,
+  routes: [
+
+    GoRoute(
+      name: 'homePage',
+      path: RoutePath.homePage,
+      builder: ((context, state) => HomePage()),
+    ),
+
+    GoRoute(
+      name: 'detailsPage',
+      path: RoutePath.productDetailScreen,
+      builder: (context, state) {
+        final product = state.extra as Product;
+        return ProductDetailsPage(productModel: product);
+      },
+    ),
+  ],
+);
+
+
+------------------ main.dart ------------
+
+import 'package:flutter_tutorial/pages/home_page.dart';
+import 'package:flutter_tutorial/router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+void main() {
+  runApp(const MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+
+    return MaterialApp.router(
+      debugShowCheckedModeBanner: false,
+      title: 'Flutter Demo',
+      theme: ThemeData(
+        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+        appBarTheme: AppBarTheme(
+          backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        ),
+      ),
+      routerConfig: appRouter,
+    );
+    
+  }
+}
+
+
+------------------ Usage within project ------------
+
+onTap: () => context.push(RoutePath.productDetailScreen, extra: product), //product is an object received by the screen user is navigating to.
+
+
+
+------------------ Usage within project ------------
+  onPressed: () => context.pop()        // Navigate back
+

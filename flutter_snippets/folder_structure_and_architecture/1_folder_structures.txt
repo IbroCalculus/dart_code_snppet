@@ -1,0 +1,312 @@
+================= Flutter Project Folder Structures =================
+By the end, you should be able to create a Flutter project and know exactly where to put every file you write.
+
+
+================= 1. Why do we need folder structures? ===============
+Imagine you are building an application with:
+    - Authentication
+    - User profiles
+    - Products
+    - Shopping cart
+    - Payments
+    - Notifications
+
+You could put all your screens inside screens/, all your providers inside providers/, and all your services inside services/.
+Initially, this looks reasonable.
+
+But imagine having 50 screens, 30 providers and 20 services.Finding related files becomes increasingly difficult.
+This is why we need organised project structures.
+
+There are two popular approaches.
+
+
+================= 2. Layer-first architecture ===============
+Layer-first means organising your files according to their technical responsibilities.
+
+Consider:
+    lib/
+    ├── screens/
+    │   ├── login_screen.dart
+    │   ├── home_screen.dart
+    │   └── profile_screen.dart
+    │
+    ├── widgets/
+    │   ├── custom_button.dart
+    │   └── custom_textfield.dart
+    │
+    ├── providers/
+    │   ├── auth_provider.dart
+    │   └── product_provider.dart
+    │
+    ├── models/
+    │   ├── user_model.dart
+    │   └── product_model.dart
+    │
+    ├── services/
+    │   ├── auth_service.dart
+    │   └── product_service.dart
+    │
+    ├── repositories/
+    │   ├── auth_repository.dart
+    │   └── product_repository.dart
+    │
+    └── main.dart
+
+Notice something? All screens are together. All providers are together. All models are together.
+
+Advantages:
+    - Very easy to understand initially.
+    - Simple for small applications.
+    - Easy to locate files by their technical type.
+
+Disadvantages:
+    - Related files become scattered across multiple folders.
+    - Difficult to maintain when an application has many features.
+    - Features become increasingly dependent on a large shared collection of files.
+
+For example, your authentication feature might require you to visit five different folders to understand how it works.
+
+
+================= 3. Feature-first architecture ================= 
+Now let's look at another approach. 
+Instead of organising files by technical responsibility, we organise them by application features.
+
+Consider:
+    lib/
+    ├── features/
+    │   ├── authentication/
+    │   ├── products/
+    │   ├── cart/
+    │   ├── payments/
+    │   └── profile/
+    │
+    ├── core/
+    ├── shared/
+    └── main.dart
+
+Each feature has its own files.
+
+For example:
+    lib/
+    ├── features/
+    │   └── authentication/
+    │       ├── screens/
+    │       ├── widgets/
+    │       ├── providers/
+    │       ├── models/
+    │       ├── services/
+    │       └── repositories/
+    │
+    ├── core/
+    ├── shared/
+    └── main.dart
+
+Now everything relating to authentication lives together.
+
+Advantages:
+    - Related code stays together.
+    - Easier to maintain individual features.
+    - Easier to add, modify or remove features.
+    - Better suited to applications that will grow.
+
+Disadvantages:
+    - Requires some planning.
+    - You must understand what belongs to a feature versus what should be shared.
+    - Poorly designed feature boundaries can create unnecessary dependencies.
+
+
+================= 4. The important distinction: Feature-first vs layer-first ================= 
+Here's something that often confuses developers. You don't necessarily have to choose between feature-first and layers.
+You can combine both. In fact, this is the approach I recommend learning.
+You organise the application by features, then organise each feature by architectural layers.
+
+For example:
+    lib/
+    ├── features/
+    │   └── authentication/
+    │       ├── presentation/
+    │       ├── domain/
+    │       └── data/
+    │
+    └── main.dart
+
+This is feature-first at the top level and layer-first within each feature.
+Let's examine what those three folders contain.
+
+
+================= 5. Understanding presentation, domain and data folders ================= 
+
+1. presentation/    - Everything responsible for displaying and managing the user interface.
+
+    presentation/
+    ├── screens/
+    ├── widgets/
+    └── providers/
+
+Examples:
+    - login_screen.dart
+    - register_screen.dart
+    - auth_provider.dart
+    - login_form.dart
+
+2. domain/  - Application business rules and contracts.
+
+    domain/
+    ├── entities/
+    ├── repositories/
+    └── usecases/
+
+Examples:
+    - user.dart
+    - auth_repository.dart
+    - login_user.dart
+
+3. data/    - Implementation of data access.
+
+    data/
+    ├── models/
+    ├── datasources/
+    └── repositories/
+
+
+Notice that both domain and data have a repositories/ folder.
+Why?
+    - Domain defines what the repository must do.
+    - Data implements how the repository actually does it.
+
+
+================= 6. What exactly are core and shared? ================= 
+These two folders are frequently misunderstood.
+
+A. core/
+core/ contains fundamental infrastructure and application-wide utilities.
+
+Examples:
+    core/
+    ├── network/
+    │   ├── dio_client.dart
+    │   └── api_interceptor.dart
+    │
+    ├── routing/
+    │   └── app_router.dart
+    │
+    ├── constants/
+    │   └── app_constants.dart
+    │
+    ├── errors/
+    │   └── app_exception.dart
+    │
+    ├── theme/
+    │   └── app_theme.dart
+    │
+    └── utils/
+        └── validators.dart
+
+Think of core as the foundation upon which the application operates.
+
+B. shared/
+shared/ contains reusable UI components and resources that multiple features can use.
+
+For example:
+    shared/
+    ├── widgets/
+    │   ├── app_button.dart
+    │   ├── app_loader.dart
+    │   └── app_textfield.dart
+    │
+    ├── extensions/
+    │   └── context_extensions.dart
+    │
+    └── models/
+        └── pagination_model.dart
+
+Think of shared as your reusable toolbox.
+
+------------- Core vs Shared --------------
+Core	                Shared
+Infrastructure	        Reusable components
+Network client	        Custom buttons
+App routing	            Loading widgets
+Error handling	        Reusable UI elements
+Theme configuration	    Common UI extensions
+
+A useful rule:
+    - If it helps the application infrastructure operate, consider core.
+    - If it is a reusable component used across features, consider shared
+
+Don't treat this as an absolute rule. Some projects combine these folders or use different names.
+
+
+================= 7. My recommended Flutter project structure ================= 
+Now let's combine everything into one practical structure.
+This is the structure I recommend using as your starting point for medium-sized applications.
+
+    lib/
+    │
+    ├── core/
+    │   ├── constants/
+    │   ├── errors/
+    │   ├── network/
+    │   ├── routing/
+    │   ├── theme/
+    │   └── utils/
+    │
+    ├── shared/
+    │   ├── widgets/
+    │   └── extensions/
+    │
+    ├── features/
+    │   │
+    │   ├── authentication/
+    │   │   ├── data/
+    │   │   │   ├── datasources/
+    │   │   │   ├── models/
+    │   │   │   └── repositories/
+    │   │   │
+    │   │   ├── domain/
+    │   │   │   ├── entities/
+    │   │   │   ├── repositories/
+    │   │   │   └── usecases/
+    │   │   │
+    │   │   └── presentation/
+    │   │       ├── providers/
+    │   │       ├── screens/
+    │   │       └── widgets/
+    │   │
+    │   ├── products/
+    │   │   ├── data/
+    │   │   ├── domain/
+    │   │   └── presentation/
+    │   │
+    │   └── profile/
+    │       ├── data/
+    │       ├── domain/
+    │       └── presentation/
+    │
+    ├── app.dart
+    └── main.dart
+
+
+You do not need to create every folder when starting a project. Create folders when you have files that need them.
+For example, if your authentication feature has no use cases yet, you don't need an empty usecases/ folder.
+Avoid creating architecture for code that doesn't exist.
+
+
+================= 8. Where does each file belong? ================= 
+Let's test your understanding using actual development scenarios.
+
+File	                            Recommended location
+login_screen.dart	                presentation/screens/
+auth_provider.dart	                presentation/providers/
+login_form.dart	                    presentation/widgets/
+user_model.dart	                    data/models/
+auth_repository_impl.dart	        data/repositories/
+auth_repository.dart	            domain/repositories/
+auth_api_service.dart	            data/datasources/
+app_router.dart	                    core/routing/
+dio_client.dart	                    core/network/
+app_button.dart	                    shared/widgets/
+
+NB: these are recommended locations for this particular structure, not universal Dart or Flutter requirements.
+
+

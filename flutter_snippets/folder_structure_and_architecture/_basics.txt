@@ -1,0 +1,225 @@
+
+
+NB: Folder structure is not architecture. Folder structure is how you organise the implementation of an architecture.
+You can have 30 folders and still have terrible architecture. Conversely, a relatively small application can have excellent architecture with just a few well-organised folders.
+
+
+================== 1. What is software architecture? ====================
+================== 2. Project structure vs architecture ================== 
+================== 3. Understanding the Flutter Widget Tree ================== 
+================== 4. Understanding separation of concerns ================== 
+================== 5. The three fundamental architectural layers ==================
+================== 6. Do all applications need three layers? ==================
+================== Coupling and cohesion ================== 
+================= The Single Responsibility Principle (SRP) =================
+================= Architecture versus folder structure ================= 
+
+
+================== 1. What is software architecture? ====================
+Imagine you want to build an e-commerce application.
+You need:
+    - A login screen.
+    - A product listing screen.
+    - A shopping cart.
+    - Payment integration.
+    - An API connection.
+    - Local storage.
+    - State management.
+Now imagine putting everything into main.dart.
+
+Your application might work initially, but as it grows, you will struggle to maintain it.
+
+Software architecture is simply how you organise the different responsibilities of your application and how those responsibilities communicate with one another.
+
+Architecture answers three fundamental questions:
+    1. Where should each piece of code live?
+    2. What responsibility should each piece of code have?
+    3. How should different pieces of code communicate?
+
+
+================== 2. Project structure vs architecture ================== 
+These two concepts are related, but they are not the same.
+
+Project structure refers to how you arrange files and folders.
+Example:
+    lib/
+    ├── screens/
+    ├── widgets/
+    ├── models/
+    ├── services/
+    └── main.dart
+
+
+Architecture refers to how responsibilities are separated and how components interact.
+Example:
+    Screen → Provider → Repository → API
+
+
+You can have beautifully organised folders but terrible architecture if your screen widgets are directly handling API requests, business rules and database operations.
+
+================== 3. Understanding the Flutter Widget Tree ================== 
+You know that already. The flutter widget tree represents the hierarchy of UI widgets in your app.
+
+================== 4. Understanding separation of concerns ==================
+Separation of Concerns means: Each component should have a clearly defined responsibility.
+
+
+================== 5. The three fundamental architectural layers ==================
+1. Presentation Layer: This is everything concerned with what users see and interact with.
+Examples:
+    - Screens
+    - Widgets
+    - State management
+
+2. Domain Layer: This contains the application's actual rules and operations.
+Examples:
+    - Entities
+    - Use cases
+    - Repository contracts
+Example: A user cannot purchase a product if their account is suspended.
+
+
+3. Data Layer: This handles where data comes from and how it is retrieved or stored.
+Examples:
+    - API services
+    - Database services
+    - Repository implementations
+    - Data models
+
+
+-------- Let's make these layers easier to understand with a real scenario. ---------
+Example: Loading products from your FastAPI backend
+
+Suppose a user opens your shopping application. Here's what happens:
+
+    1. Presentation   
+    ProductScreen asks for products and displays a loading indicator.
+
+    2. State management   
+    ProductProvider manages loading, success and error states.
+
+    3. Domain   
+    The application's product retrieval rules are executed, potentially through a GetProducts use case.
+
+    4. Data   
+    ProductRepository obtains products through ProductApiService.
+
+    5. Backend   
+    FastAPI returns product data, which is converted into Dart objects and passed back up the chain.
+
+The important thing is that every component has a job. You don't need to put all this complexity into a single screen.
+
+
+
+================== 6. Do all applications need three layers? ================== 
+No! This is a very important architectural decision.
+
+For a small calculator application, creating entities, use cases, repository contracts and multiple abstractions for every operation would be unnecessary.
+For a large application with authentication, payments, inventory, notifications and multiple data sources, additional separation becomes valuable.
+
+The goal is not to create as many folders and classes as possible.
+The goal is to create an application that is easy to understand, maintain and extend.
+
+
+
+================== Coupling and cohesion ================== 
+--- 1. Coupling: Coupling describes how dependent one component is on another.
+
+For example:
+    class LoginScreen {
+        final api = Dio();
+
+        Future<void> login() async {
+            await api.post('/login');
+        }
+    }
+
+The screen directly creates and uses Dio. This means the screen is coupled to that HTTP implementation.
+What happens if you decide to replace Dio with another HTTP client? You need to modify the screen.
+
+A better approach is to depend on an abstraction:
+    class LoginScreen {
+        final AuthRepository repository;
+
+        LoginScreen(this.repository);
+    }
+
+Now the screen does not need to know whether authentication uses Dio, HTTP or another implementation.
+This is called reducing coupling.
+
+
+--- 2. Cohesion: Cohesion describes how closely related the responsibilities within a component are.
+
+For example:
+    AuthService
+    ├── login()
+    ├── register()
+    ├── logout()
+    ├── uploadProfilePhoto()
+    ├── generateInvoice()
+    ├── calculateTax()
+    └── fetchWeather()
+
+This class has unrelated responsibilities. Its cohesion is poor.
+
+A better organisation:
+    services/
+    ├── auth_service.dart
+    ├── profile_service.dart
+    ├── invoice_service.dart
+    ├── tax_service.dart
+    └── weather_service.dart
+
+Each component now has a more focused responsibility.
+
+NB: Low coupling is desirable. High cohesion is desirable.
+
+
+================= The Single Responsibility Principle (SRP) =================
+This is one of the SOLID principles.
+SRP states: A class should have one reason to change.
+
+--- Example: ---
+    class UserRepository {
+        Future<User> getUser() async {
+            // Retrieve user data
+        }
+    }
+
+This class has a focused responsibility: providing user data.
+
+It shouldn't also be responsible for: Rendering a profile screen, Managing button animations, Showing snackbars, Controlling navigation.
+Those responsibilities belong elsewhere.
+
+SRP does not mean every method must have its own class. It means responsibilities should be grouped sensibly.
+
+
+================= Architecture versus folder structure ================= 
+These two concepts are related, but different.
+Architecture defines responsibilities and relationships.
+Folder structure organises the files that implement those responsibilities.
+
+---- Example ---
+    lib/
+    ├── screens/
+    ├── widgets/
+    ├── services/
+    └── models/
+
+This is a folder structure. 
+
+But it doesn't tell us:
+    - Whether screens can directly call services.
+    - Whether business logic belongs in services.
+    - Whether repositories are required.
+    - How dependencies are injected.
+    - How state is managed.
+Those are architectural decisions.
+
+
+four major approaches:
+Approach	            Main organising principle
+Layer-first	            Organise by technical responsibility
+Feature-first	        Organise by application feature
+Clean Architecture	    Organise around business rules and dependency direction
+MVVM	                Separate UI from presentation logic using ViewModels

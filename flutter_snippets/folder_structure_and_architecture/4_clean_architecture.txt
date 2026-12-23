@@ -1,0 +1,207 @@
+NB:
+    - Business logic: What makes your application behave according to its intended rules.
+    - Contracts: Agreements that define what a component must provide, without necessarily specifying how it does it.
+
+================= 1. First, what is Clean Architecture? ===============
+Clean Architecture is an approach to organising software so that its business rules remain independent of technical implementation details.
+
+In simpler terms:
+Your application's important logic should not be tightly dependent on Flutter widgets, HTTP clients, databases or third-party packages.
+
+
+Imagine building a banking application.
+
+It has:
+    - Account management.
+    - Money transfers.
+    - Transaction history.
+    - Authentication.
+    - Balance calculations.
+
+Suppose you change your backend from FastAPI to another backend technology.
+Should you have to rewrite your entire money-transfer business logic? Ideally, no.
+Your business rules should remain largely unchanged because they should not depend directly on the backend implementation.
+That's one of the central ideas behind Clean Architecture.
+
+
+
+================= 2. Understanding business logic ================= 
+Business logic refers to the rules, decisions and operations that determine how your application behaves to fulfil its purpose.
+
+It answers questions such as:
+    - What should happen when a user logs in?
+    - Can a suspended account make purchases?
+    - Can a customer withdraw more money than their balance?
+    - Should an order be accepted if the product is unavailable?
+    - How should a discount be calculated?
+
+These are not UI design questions or HTTP communication questions. They are application rules.
+
+
+Practical example: Banking application
+Imagine a user wants to transfer ₦50,000.
+
+Your application has a rule: A customer cannot transfer more money than their available account balance.
+This is business logic.
+
+Practical example: Banking application
+Imagine a user wants to transfer ₦50,000.
+Your application has a rule: A customer cannot transfer more money than their available account balance. This is business logic.
+
+    double balance = 30000;
+    double transferAmount = 50000;
+
+    if (transferAmount > balance) {
+      throw Exception('Insufficient balance');
+    }
+
+The important part is the rule: if (transferAmount > balance). That is business logic.
+
+It doesn't matter whether the user initiated the transfer from:
+    - A Flutter application.
+    - A web application.
+    - A command-line interface.
+The underlying business rule remains the same.
+
+
+--------- Business logic vs UI logic vs data access ----------
+Type	                Responsibility	                            Example
+UI logic	            Controls presentation and interaction	    Show/hide password
+Business logic	        Enforces application rules	                Reject insufficient transfers
+Data access	            Retrieves or stores information	            Fetch account balance from API
+
+
+One clarification: business logic can involve coordinating data access, but the actual network request is not itself the business rule.
+Remember: Business logic determines what your application is supposed to do. Technical infrastructure determines how it gets done.
+
+
+================= 3. Understanding contracts in software architecture ================= 
+A contract is an agreement that specifies what a component must provide or what another component can expect from it.
+
+Think about hiring a software developer. You give them a contract specifying:
+    - What they must deliver.
+    - What responsibilities they have.
+    - What requirements they must satisfy.
+You don't necessarily dictate exactly how they must write their code. Software contracts work similarly.
+
+
+A practical Dart example
+Suppose you want every payment processor in your application to provide a pay() operation.
+
+You define a contract:
+    abstract class PaymentRepository {
+      Future<bool> pay(double amount);
+    }
+
+What have we done? We have specified that anything implementing PaymentRepository must provide: Future<bool> pay(double amount);
+We haven't specified how payment happens.
+
+Now imagine you have two payment providers.
+
+Implementation A: Flutterwave
+
+class FlutterwaveRepository implements PaymentRepository {
+  @override
+  Future<bool> pay(double amount) async {
+    // Process payment through Flutterwave
+    return true;
+  }
+}
+
+
+Implementation B: Paystack
+
+class PaystackRepository implements PaymentRepository {
+  @override
+  Future<bool> pay(double amount) async {
+    // Process payment through Paystack
+    return true;
+  }
+}
+
+Both satisfy the same contract. One contract, multiple implementations
+    PaymentRepository   -  Contract: pay(amount)
+    Flutterwave -   Implementation A
+    Paystack -   Implementation B
+
+The component using the payment repository doesn't need to know which payment gateway is being used. It only needs an object that fulfils the contract.
+
+
+================= 4. What is an interface? ================= 
+An interface is a contract that defines the methods that a class must implement. It is a way to define a set of methods that a class must implement.
+You will often hear the word interface alongside contracts. An interface describes what operations an object must expose.
+
+In Dart, an abstract class is commonly used to define such a contract. Dart also supports implements, which allows a class to fulfil that contract.
+
+For example:
+abstract class NotificationService {
+  void send(String message);
+}
+
+Implement it:
+class EmailNotificationService implements NotificationService {
+  @override
+  void send(String message) {
+    print('Sending email: $message');
+  }
+}
+
+Another implementation:
+class SmsNotificationService implements NotificationService {
+  @override
+  void send(String message) {
+    print('Sending sms: $message');
+  }
+}
+
+Both implement the same interface.
+
+Important Dart distinction:
+    - extends inherits implementation and behaviour from a superclass.
+    - implements requires you to fulfil the interface contract.
+    - abstract class can define abstract methods as well as provide shared implementation.
+
+
+
+================ 5. Why are contracts important in Clean Architecture? ===============
+Because they help separate business rules from implementation details.
+
+Consider authentication.
+Your login business logic needs an authentication repository. But should it care whether authentication happens through:
+    - FastAPI?
+    - Firebase?
+    - Another backend?
+    - A mock implementation during testing?
+
+No. It should depend on a contract.
+
+abstract class AuthRepository {
+  Future<User> login({
+    required String email,
+    required String password,
+  });
+}
+
+
+Your data layer implements that contract:
+class AuthRepositoryImpl implements AuthRepository {
+  final AuthApiService apiService;
+
+  AuthRepositoryImpl(this.apiService);
+
+  @override
+  Future<User> login({
+    required String email,
+    required String password,
+  }) async {
+    final response = await apiService.login(
+      email: email,
+      password: password,
+    );
+
+    return UserModel.fromJson(response.data);
+  }
+}
+
+Now the business logic can depend on AuthRepository, without depending directly on AuthRepositoryImpl. This is the foundation of dependency inversion.
+

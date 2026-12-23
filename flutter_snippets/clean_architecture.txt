@@ -1,0 +1,6 @@
+
+============== What is Flutter Clean Architecture? ==============
+
+Flutter Clean Architecture separates your app into three main layers—Domain, Data, and Presentation—so that your core business logic stays completely independent of your UI framework and external data sources.
+
+

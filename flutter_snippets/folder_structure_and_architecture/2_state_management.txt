@@ -1,0 +1,183 @@
+=============== State Management Demystified ================
+
+=============== 1. First, what exactly is state? =============== 
+Before discussing Riverpod, Provider or BLoC, let's understand what state means.
+State is simply data that describes the current condition of something in your application.
+
+Consider a login screen.
+It might have:
+    - Email address.
+    - Password.
+    - Whether the password is visible.
+    - Whether login is processing.
+    - Whether login succeeded.
+    - Whether an error occurred.
+
+These are all examples of state.
+
+
+Consider a shopping application:
+State	                Example
+Cart state	            Number of products in cart
+Authentication state	Logged in or logged out
+Loading state	        Fetching products
+Theme state	            Light or dark
+Favourite state	        Product favourited or not
+
+Whenever the state changes, your UI might need to change accordingly.
+
+
+=============== 2. Local state vs global/shared state =============== 
+--- A. Local/Ephemeral state
+Local state belongs to a particular widget or small UI component.
+
+For example:
+    - Password visibility.
+    - Whether a dropdown is expanded.
+    - Whether a checkbox is selected.
+    - Current tab selection in a small component.
+
+You don't need Riverpod or BLoC to manage something this simple. Flutter's built-in setState() is perfectly suitable.
+
+
+--- B. Global/shared state
+Now imagine your application has a shopping cart.
+
+The cart information is needed by:
+    - Home screen.
+    - Product details screen.
+    - Cart screen.
+    - Checkout screen.
+    - Navigation bar.
+Should each screen maintain its own copy of the cart? No. You need a shared source of truth.
+
+This is where state-management solutions become useful.
+
+
+=============== 3. Understanding setState() =============== 
+setState() is built directly into Flutter. You don't install any package.
+
+--- When should you use setState? ---
+Use it when state is local and doesn't need to be shared across unrelated widgets.
+
+Do not abandon setState() just because you are learning Riverpod. It remains useful even in sophisticated applications.
+
+
+=============== 4. Understanding ValueNotifier ===============
+There is another built-in Flutter approach worth knowing.
+
+ValueNotifier stores a value and notifies listeners when that value changes
+
+E.g:            
+                            final counter = ValueNotifier<int>(0);
+To change it:               counter.value++;
+
+To listen to changes:
+                            ValueListenableBuilder<int>(
+                                valueListenable: counter,
+                                builder: (context, value, child) {
+                                    return Text('$value');
+                                },
+                            )
+
+Unlike setState(), you don't necessarily need to rebuild the entire containing widget's build method.
+ValueNotifier is particularly useful for simple reactive state.
+
+Remember:
+    - setState() manages state within a StatefulWidget.
+    - ValueNotifier exposes an observable value to listeners.
+
+
+=============== 5. Understanding Provider (CHECK: State Management/Provider.txt) =============== 
+Provider makes it possible to expose application state and dependencies to widgets without manually passing everything through constructors.
+
+Example: cart_provider.dart
+
+class CartProvider extends ChangeNotifier {
+  int _itemCount = 0;
+
+  int get itemCount => _itemCount;
+
+  void addItem() {
+    _itemCount++;
+    notifyListeners();
+  }
+
+  void removeItem() {
+    if (_itemCount > 0) {
+      _itemCount--;
+      notifyListeners();
+    }
+  }
+}
+
+-------- Where does this file belong in our architecture? --------
+    features/
+    └── cart/
+        └── presentation/
+            └── providers/
+                └── cart_provider.dart
+
+This is already connecting state management to the folder structure.
+
+
+
+=============== 6. Understanding Riverpod (CHECK: State Management/Riverpod.txt) =============== 
+Riverpod builds on the idea of providers but offers a different and more flexible approach.
+
+It helps you:
+    - Manage application state.
+    - Share state across widgets.
+    - Manage asynchronous operations.
+    - Access dependencies.
+    - Separate UI from application logic.
+    - Test application components more easily.
+
+We will use Riverpod for our practical architecture project.
+
+
+================ 7. Understanding BLoC and Cubit (CHECK: State Management/BLoC _basics.txt) ===============
+BLoC stands for Business Logic Component.
+
+It provides a structured way of managing application state.
+There are two concepts to understand.
+
+Cubit: Cubit manages state using methods.
+Bloc: Bloc manages state using events.
+
+The difference:
+Cubit	                    BLoC
+Uses methods	            Uses events
+Simpler	                    More structured
+Fewer files	                Often more files
+Direct state emission	    Event-driven state transitions
+
+
+================ 8. Which state management should you choose? ================ 
+Application requirement	                        Suitable approach
+Simple local interaction	                    setState
+Simple reactive value	                        ValueNotifier
+Small application	                            Provider or Riverpod
+Medium/large application	                    Riverpod
+Highly structured event-driven application	    BLoC
+
+There is no universal winner.
+A good developer selects state management according to the application's requirements, team preferences and maintainability needs.
+
+
+================ 9. Where state management fits in your folder structure ================ 
+    lib/
+    └── features/
+        └── authentication/
+            └── presentation/
+                └── providers/
+                    ├── auth_provider.dart
+                    └── auth_state.dart
+
+What goes where?
+    - auth_provider.dart: Defines the state-management logic and exposes the authentication state.
+    - auth_state.dart: Defines a structured representation of authentication states, if we choose to create a separate state class.
+
+For a small feature, both responsibilities can initially live in one file. You should not create separate files simply to increase the number of files.
+
+

@@ -1,0 +1,189 @@
+
+============== 6. Understanding the three Clean Architecture layers properly ==================
+They are: Presentation, Domain, and Data.
+
+Presentation (Outer layer):
+Screens, widgets and state management.
+Its responsibility is to present information and handle user interactions.
+
+Domain (Core business rules):
+Entities, use cases and repository contracts.
+Its responsibility is to define what the application does and the rules governing it.
+
+Data (Infrastructure):
+Models, data sources and repository implementations.
+Its responsibility is to retrieve, transform and persist data.
+
+
+
+============== 7. Understanding the Domain Layer ============== 
+The domain layer is the heart of Clean Architecture. It contains the application's business concepts and rules.
+Our folder structure:
+
+    domain/
+    ├── entities/
+    ├── repositories/
+    └── usecases/
+
+
+A. entities/
+Entities represent the important objects in your business domain.
+For example:
+    entities/
+    ├── user.dart
+    ├── product.dart
+    └── order.dart
+
+A User entity might look like:
+class User {
+  final int id;
+  final String name;
+  final String email;
+
+  const User({
+    required this.id,
+    required this.name,
+    required this.email,
+  });
+}
+
+This represents a user as understood by your application. It doesn't need to know anything about JSON parsing, Dio or HTTP responses.
+
+B. repositories/
+This folder contains repository contracts.
+For example:
+    repositories/
+    └── auth_repository.dart
+
+abstract class AuthRepository {
+  Future<User> login({
+    required String email,
+    required String password,
+  });
+
+  Future<void> logout();
+}
+
+This tells the application what authentication operations are available. It doesn't specify how they are implemented.
+
+
+C. usecases/
+A use case represents a specific operation that your application can perform.
+Examples:
+    usecases/
+    ├── login_user.dart
+    ├── logout_user.dart
+    └── get_current_user.dart
+
+
+Consider login_user.dart:
+class LoginUser {
+  final AuthRepository repository;
+
+  LoginUser(this.repository);
+
+  Future<User> call({
+    required String email,
+    required String password,
+  }) {
+    return repository.login(
+      email: email,
+      password: password,
+    );
+  }
+}
+
+Notice something important. LoginUser depends on the repository contract, not its concrete implementation.
+This is a use case.
+A use case gives a particular application operation a clear responsibility and entry point.
+Not every operation needs its own use-case class. For small features, adding one for every simple getter or setter may be unnecessary.
+
+
+============== 8. Understanding the Data Layer ============== 
+The data layer implements the data access requirements defined by the domain.
+
+Our folders:
+    data/
+    ├── datasources/
+    ├── models/
+    └── repositories/
+
+
+A. datasources/
+These handle the actual sources of data.
+
+Examples:
+    datasources/
+    ├── auth_remote_datasource.dart
+    └── auth_local_datasource.dart
+
+- Remote datasource: communicates with your FastAPI backend.
+- Local datasource: communicates with local storage.
+
+
+B. models/
+These represent data received from or sent to external systems.
+
+Examples:
+    models/
+    ├── user_model.dart
+    └── login_request_model.dart
+
+
+C. repositories/
+These contain concrete implementations of the domain repository contracts.
+
+For example:
+    repositories/
+    └── auth_repository_impl.dart
+
+This is where the repository connects the domain requirements to actual data sources.
+
+
+
+============== 9. The dependency rule — the most important Clean Architecture principle ============== 
+Clean Architecture follows a principle: Source-code dependencies should point towards the inner layers, not the outer layers.
+
+For example:
+
+Correct dependency direction
+
+                        Presentation
+                             |
+                             v
+                    (Depends on domain)
+
+                           Domain
+(Doesn't depend on Flutter, Dio or database implementations.)
+
+                             ^
+                             |
+               Data implements domain contracts
+                            Data
+
+The diagram's arrows illustrate the conceptual relationships, but the critical distinction is:
+    - Presentation may depend on domain.
+    - Data implements contracts defined by domain.
+    - Domain must not depend on data implementations.
+This is called the Dependency Inversion Principle.
+
+
+Why is this useful? Imagine you replace your backend.
+You can replace the authentication API service and repository implementation while preserving the domain contract and much of the application logic.
+That is the benefit of separating responsibilities and dependencies.
+
+
+
+============== 11. When do you actually need Clean Architecture? ============== 
+Not every application needs the complete structure.
+
+Application	                        My recommendation
+Simple calculator	                Basic folder structure and local state
+Small utility application	        Feature-first with lightweight data access
+Weather application	                Feature-first, repositories and state management
+E-commerce application	            Feature-first with domain separation where valuable
+Banking application	                Strong separation of business rules and infrastructure
+Complex enterprise application	    More comprehensive Clean Architecture
+
+Remember: Clean Architecture is about managing complexity, not creating complexity.
+

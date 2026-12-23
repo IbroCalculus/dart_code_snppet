@@ -1,0 +1,555 @@
+=========== Repository Pattern, Dependency Injection and Event-Driven Fundamentals ===========
+
+We'll cover three major concepts:
+    1. Repository Pattern — how your application accesses data.
+    2. Dependency Injection — how components receive the objects they need.
+    3. Event-Driven Programming — how components respond to events and communicate through them.
+
+
+=========== PART 1 — Understanding Services and Repositories =========== 
+
+--- 1. What is a service?
+A service is a component responsible for performing a particular technical operation.
+
+Imagine your Flutter application needs to communicate with your FastAPI backend. You need to send HTTP requests.
+Instead of writing HTTP requests inside every screen, you create a service responsible for communicating with the API.
+
+
+Example:
+
+class AuthApiService {
+  final Dio dio;
+
+  AuthApiService(this.dio);
+
+  Future<Response> login({
+    required String email,
+    required String password,
+  }) {
+    return dio.post(
+      '/auth/login',
+      data: {
+        'email': email,
+        'password': password,
+      },
+    );
+  }
+}
+
+What is happening?
+    - AuthApiService is responsible for authentication-related API communication.
+    - Dio is the HTTP client.
+    - login() sends a POST request.
+    - The backend receives the credentials and processes the authentication request.
+
+The service doesn't need to know how your login screen looks. Its responsibility is communication with the backend.
+
+
+--- 2. What is a repository?
+A repository provides an interface through which the rest of your application accesses data.
+Think of it as a data access coordinator.
+
+For example, your application might retrieve products from:
+    - A remote API.
+    - A local SQLite database.
+    - Cached data.
+Your UI shouldn't need to know which source supplied the products. The repository handles that responsibility.
+
+
+Repository as a coordinator
+
+             Product Screen
+          (Requests products)
+                   |
+                   v
+           Product Repository
+      (Coordinates data retrieval)
+                   |
+         +---------+---------+
+
+         |                   |
+         v                   v
+    Remote API        Local database
+
+
+Example:
+class ProductRepository {
+  final ProductApiService apiService;
+
+  ProductRepository(this.apiService);
+
+  Future<List<ProductModel>> getProducts() async {
+    return apiService.fetchProducts();
+  }
+}
+
+
+The repository calls the service and returns the data.
+
+Notice the separation:
+    - Service: performs the HTTP operation.
+    - Repository: coordinates access to product data.
+
+A repository can also implement caching, combine multiple data sources, and transform data when appropriate.
+
+
+--- 3. Service vs Repository
+This distinction is important.
+
+Service	                                            Repository
+Performs technical operations	                    Coordinates data access
+Communicates with APIs	                            Decides how data is obtained
+Can access a database	                            Can combine API and database sources
+Usually concerned with an external operation	    Provides an application-facing data interface
+
+Don't assume every service needs a repository or every repository needs multiple services.
+Use the separation when it provides value.
+
+
+
+=========== PART 2 — Understanding Models, Entities and DTOs =========== 
+These names can initially seem interchangeable. They aren't necessarily the same thing.
+
+--- 4. What is a model?
+A model represents structured data in your application.
+
+Suppose your FastAPI backend returns:
+{
+  "id": 1,
+  "name": "Wireless Headphones",
+  "price": 25000
+}
+
+
+You need a Dart representation of that data:
+
+class ProductModel {
+  final int id;
+  final String name;
+  final double price;
+
+  ProductModel({
+    required this.id,
+    required this.name,
+    required this.price,
+  });
+
+  factory ProductModel.fromJson(Map<String, dynamic> json) {
+    return ProductModel(
+      id: json['id'],
+      name: json['name'],
+      price: (json['price'] as num).toDouble(),
+    );
+  }
+}
+
+
+Now your application can work with a proper Dart object rather than repeatedly accessing raw JSON maps.
+
+
+--- 5. What is an entity?
+An entity represents an important concept in your application's business domain.
+
+For example:
+class Product {
+  final int id;
+  final String name;
+  final double price;
+
+  const Product({
+    required this.id,
+    required this.name,
+    required this.price,
+  });
+}
+
+Notice the difference:
+    - ProductModel is concerned with representing and parsing external data.
+    - Product represents the application's domain concept.
+
+In a simple application, you might use one class for both responsibilities. 
+In a more structured Clean Architecture implementation, you may separate them.
+
+
+--- 6. What is a DTO?
+DTO means Data Transfer Object.
+It is an object designed to carry data between boundaries, such as between your application and an API.
+
+For example, a login request:
+
+class LoginRequestDto {
+  final String email;
+  final String password;
+
+  const LoginRequestDto({
+    required this.email,
+    required this.password,
+  });
+
+  Map<String, dynamic> toJson() {
+    return {
+      'email': email,
+      'password': password,
+    };
+  }
+}
+
+Your backend receives this payload.
+
+
+--------- The distinction is: -----------
+Concept	        Primary purpose
+Model	        Represents structured data
+Entity	        Represents a domain concept
+DTO	            Transfers data across boundaries
+
+In actual projects, naming conventions vary. A model may also function as a DTO.
+
+
+
+=========== PART 3 — Understanding Dependency Injection (DI) ===========
+--- 7. First, what is a dependency?
+
+Imagine you have an authentication repository:
+class AuthRepository {
+  final AuthApiService apiService;
+
+  AuthRepository(this.apiService);
+}
+
+Notice this: final AuthApiService apiService;
+The repository needs an AuthApiService to function. That service is a dependency of the repository.
+
+In simple terms: A dependency is an object or component that another component needs to perform its job.
+
+Other examples:
+Component	                    Dependency
+AuthRepository	                AuthApiService
+ProductRepository	            ProductApiService
+AuthProvider	                AuthRepository
+ProductProvider	                ProductRepository
+ProductScreen	                ProductProvider
+
+
+--- 8. What is Dependency Injection?
+Dependency Injection means supplying a component with the dependencies it needs rather than making that component create those dependencies itself.
+Let's compare.
+
+Without dependency injection:
+
+class AuthRepository {
+  final AuthApiService apiService = AuthApiService(
+    Dio(),
+  );
+}
+
+
+The repository creates its own service and HTTP client. This creates tight coupling.
+What if you want to replace Dio with a mock HTTP client during testing? What if you want to configure the HTTP client centrally? 
+You would have to modify the repository.
+
+
+With dependency injection:
+
+class AuthRepository {
+  final AuthApiService apiService;
+
+  AuthRepository(this.apiService);
+}
+
+Now someone else supplies the service.
+
+For example:
+    final dio = Dio();
+    final apiService = AuthApiService(dio);
+    final repository = AuthRepository(apiService);
+
+The repository doesn't care how the service was created. It only needs the service to be supplied.
+
+
+--- 9. Dependency Injection vs Dependency Inversion
+These two concepts are related but different.
+
+Dependency Injection (DI): A technique for supplying dependencies to a component.
+
+
+Dependency Inversion Principle (DIP): An architectural principle that encourages high-level business logic to depend on abstractions rather than concrete implementations.
+
+For example:
+Instead of making your authentication business logic depend directly on AuthRepositoryImpl, it depends on an AuthRepository contract.
+
+abstract class AuthRepository {
+  Future<void> login(String email, String password);
+}
+
+
+class AuthRepositoryImpl implements AuthRepository {
+  final AuthApiService apiService;
+
+  AuthRepositoryImpl(this.apiService);
+
+  @override
+  Future<void> login(String email, String password) async {
+    await apiService.login(
+      email: email,
+      password: password,
+    );
+  }
+}
+
+
+--- 10. How Riverpod handles dependency injection
+One of the strengths of Riverpod is that it can manage dependencies as well as application state.
+
+For example:
+final dioProvider = Provider<Dio>((ref) {
+  return Dio(
+    BaseOptions(
+      baseUrl: 'https://api.example.com',
+    ),
+  );
+});
+
+We have created a provider that supplies a configured Dio instance.
+
+
+Next, the API service:
+
+final authApiServiceProvider =
+    Provider<AuthApiService>((ref) {
+  final dio = ref.watch(dioProvider);
+
+  return AuthApiService(dio);
+});
+
+
+Next, the repository:
+final authRepositoryProvider =
+    Provider<AuthRepository>((ref) {
+  final apiService = ref.watch(
+    authApiServiceProvider,
+  );
+
+  return AuthRepositoryImpl(apiService);
+});
+
+
+Now Riverpod can construct the dependency chain:
+
+Riverpod dependency graph
+
+         dioProvider
+              |
+              v
+    authApiServiceProvider
+              |
+              v
+   authRepositoryProvider
+              |
+              v
+     authNotifierProvider
+
+The important line is: final apiService = ref.watch(authApiServiceProvider);
+
+Riverpod obtains the required dependency. You don't manually construct the entire dependency chain inside your screen.
+
+
+--- Where do these files belong? ---
+
+lib/
+├── core/
+│   └── network/
+│       └── dio_client.dart
+│
+└── features/
+    └── authentication/
+        ├── data/
+        │   ├── datasources/
+        │   │   └── auth_api_service.dart
+        │   └── repositories/
+        │       └── auth_repository_impl.dart
+        │
+        ├── domain/
+        │   └── repositories/
+        │       └── auth_repository.dart
+        │
+        └── presentation/
+            └── providers/
+                └── auth_provider.dart
+
+
+
+================ PART 4 — Event-Driven Programming ================
+--- 11. What is an event?
+An event is something that happens in an application that another part of the application may need to respond to.
+
+Examples:
+    - A user clicks a button.
+    - A user logs in.
+    - A product is purchased.
+    - An internet connection is lost.
+    - A notification arrives.
+    - A database record changes.
+Think about pressing a button. The button press is an event.
+Your application detects that event and executes the appropriate response.
+
+
+--- 12. What does event-driven mean?
+Event-driven programming is a programming approach in which the execution of certain operations is triggered by events.
+Instead of simply executing everything sequentially, parts of your program wait for events and respond when they occur.
+
+Consider this everyday example. You are waiting for a phone call.
+You don't repeatedly call the person to check whether they are ready. You wait until the phone rings, then respond.
+That is the basic idea behind event-driven programming.
+
+
+--- 13. Traditional execution vs event-driven execution
+
+A. Traditional sequential execution
+Imagine this:
+void main() {
+  print('Starting application');
+
+  loadProducts();
+
+  print('Finished');
+}
+
+The instructions execute in sequence. The next instruction follows the previous one.
+
+
+B. Event-driven execution
+Now imagine:
+button.addListener(() {
+  print('Button clicked!');
+});
+
+Your application registers a listener. It waits.
+When the button is clicked, the callback executes.
+The application is responding to an event. Flutter uses this extensively.
+
+For example:
+ElevatedButton(
+  onPressed: () {
+    print('User clicked the button');
+  },
+  child: const Text('Click me'),
+)
+
+onPressed is a callback that Flutter invokes when the user presses the button.
+This is event-driven programming in everyday Flutter development.
+
+
+
+--- 14. The four important components of event-driven programming
+1. Event producer
+The component or source that generates an event.
+Example: A button being clicked.
+
+2. Event
+The occurrence or notification itself.
+Example: LoginRequested.
+
+3. Event listener / subscriber
+A component waiting for and receiving events.
+Example: An event handler registered to process LoginRequested.
+
+4. Event handler
+The logic executed in response to an event.
+Example: Calling the authentication repository.
+
+
+--- 16. What is an Event Bus? --- 
+An Event Bus is a mechanism through which components can publish events and other components can subscribe to them.
+Imagine your application has several independent components.
+When an order is created, different components might need to know about it.
+Instead of the order component directly calling every other component, it publishes an event.
+
+This can reduce direct dependencies between components.
+Event buses are particularly useful in larger systems.
+However, you don't need an Event Bus to implement ordinary Flutter button interactions.
+
+
+--- 17. What are Dart Streams? (CHECK: Stream.txt in dart_code_snippet) --- 
+A Stream represents a sequence of asynchronous events or data values over time.
+
+Think of it as a continuous source of information.
+
+Examples:
+    - Internet connectivity changes.
+    - Incoming messages.
+    - Location updates.
+    - Continuous sensor readings.
+
+Imagine monitoring internet connectivity.
+Your application might receive:
+
+    Connected
+        |
+    Disconnected
+        |
+    Connected
+        |
+    Disconnected
+
+These updates can be delivered through a Stream.
+
+A Stream can emit multiple values over time, unlike a typical Future, which completes with one result or an error.
+
+
+============ PART 6 — Event-Driven Architecture vs Event-Driven Programming ============
+
+Event-driven programming is a programming technique.
+For example, responding to a button click.
+
+
+Event-driven architecture is a broader architectural approach in which components communicate through events.
+For example, an e-commerce backend publishing OrderCreated, which triggers independent inventory, notification and analytics processes.
+
+
+=============== PART 7 — Where everything belongs in our Flutter architecture =============
+lib/
+│
+├── core/
+│   └── network/
+│       ├── dio_client.dart
+│       └── api_interceptor.dart
+│
+├── features/
+│   └── authentication/
+│       │
+│       ├── data/
+│       │   ├── datasources/
+│       │   │   └── auth_api_service.dart
+│       │   │
+│       │   ├── models/
+│       │   │   ├── login_request_model.dart
+│       │   │   └── user_model.dart
+│       │   │
+│       │   └── repositories/
+│       │       └── auth_repository_impl.dart
+│       │
+│       ├── domain/
+│       │   ├── entities/
+│       │   │   └── user.dart
+│       │   │
+│       │   ├── repositories/
+│       │   │   └── auth_repository.dart
+│       │   │
+│       │   └── usecases/
+│       │       └── login_user.dart
+│       │
+│       └── presentation/
+│           ├── providers/
+│           │   └── auth_provider.dart
+│           │
+│           ├── screens/
+│           │   └── login_screen.dart
+│           │
+│           └── widgets/
+│               └── login_form.dart
+│
+├── app.dart
+└── main.dart
+
+
