@@ -16,25 +16,19 @@ While a library is usually just one file, Dart allows a single library to span a
   Imagine a main file (auth_library.dart) and a second file (auth_helpers.dart). We want them to act like they are the exact same file.
 
   // === FILE 1: auth_library.dart ===
-  // This file defines the library boundary.
-  library my_auth_system; 
-
-  // We tell Dart that the helper file is physically separate, 
-  // but logically "part" of this file.
-  part 'auth_helpers.dart'; 
+  library my_auth_system;         // This file defines the library boundary.   
+  
+  part 'auth_helpers.dart';       // We tell Dart that the helper file is physically separate, but logically "part" of this file.
 
   class AuthService {
     void login() {
-      // Look! We are calling a private function from a completely different file.
-      // This ONLY works because they share the same library.
+      // We are calling a private function from a completely different file. This ONLY works because they share the same library.
       _logSecretCryptoData(); 
     }
   }
 
-  // === FILE 2: auth_helpers.dart ===
-  // We tell Dart: "I am not a standalone library. 
-  // I am a piece of the my_auth_system library."
-  part of my_auth_system; 
+  // === FILE 2: auth_helpers.dart ===  
+  part of my_auth_system;         // We tell Dart: "I am not a standalone library. I am a piece of the my_auth_system library."
 
   // This is a private function. Standalone files couldn't see this.
   void _logSecretCryptoData() {
@@ -53,10 +47,10 @@ While a library is usually just one file, Dart allows a single library to span a
 
   ------------------------- The above method (pointing to library name is the old way. Nowadays, library name is not needed)
   // In the main file (ie main_auth.dart):
-  part 'helpers.dart';    // 2. Pull in a sibling file
+  part 'helpers.dart';              // 2. Pull in a sibling file
 
   // In helpers.dart:
-  part of 'main_auth.dart'; // 3. Refer back to that exact name
+  part of 'main_auth.dart';         // 3. Refer back to that exact name
 
 
 

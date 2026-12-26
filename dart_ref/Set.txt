@@ -1,5 +1,9 @@
 
-  Set names = {"Ibro","ibro","Aboy"};
+=============== Sets in Dart ================
+A Set is a collection that stores unique values. In other words, it does not allow duplicate elements.
+
+
+  Set<String> names = {"Ibro","ibro","Aboy"};
   print(names);
   print(names.length);
 

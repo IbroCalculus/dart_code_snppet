@@ -1,0 +1,94 @@
+
+Polymorphism means One thing can take many forms.
+It means that different objects can respond to the same method call in different ways.
+
+A good mental model is:
+  Polymorphism allows you to write code that works with a parent type (or interface) while letting each child type provide its own behavior.
+
+That's why it's often summarized as:   "One interface, many implementations."
+
+
+============= A real-world example ==========
+Imagine you have three animals: Dog, Cat, Cow.
+All three animals can make sounds, but they make different sounds. Dog → Bark, Cat → Meow, Cow → Moo
+
+Instead of creating completely different methods for each animal, we can give them a common method called makeSound().
+Each animal implements that method differently.
+
+
+--------------------- Example ---------------------
+
+A parent class Animal, and 3 child classes Dog, Cat, Cow.
+
+class Animal {                        // It could also be an abstract class, with void speak() method not implemented.
+  void speak() {
+    print("Some animal sound");
+  }
+}
+
+// abstract class Animal  {
+//   void speak();
+// }
+
+
+class Dog extends Animal {
+  @override
+  void speak() {
+    print("Woof!");
+  }
+}
+
+class Cat extends Animal {
+  @override
+  void speak() {
+    print("Meow!");
+  }
+}
+
+class Cow extends Animal {
+  @override
+  void speak() {
+    print("Moo!");
+  }
+}
+
+
+
+void main() {
+  Animal animal1 = Dog();       // Each are of type Animal, but different objects. 
+  Animal animal2 = Cat();       // This is also known as late binding. ie: Animal animal = Dog();
+  Animal animal3 = Cow();       // Early binding will be: Dog dog = Dog();
+
+  animal1.speak();              // OUTPUT: Woof!
+  animal2.speak();              // OUTPUT: Meow!
+  animal3.speak();              // OUTPUT: Moo!
+
+--------------------------------------------------------
+
+  List<Animal> animals = [Dog(), Cat(), Cow()];
+
+  for (var animal in animals) {
+    animal.speak();
+  }
+
+  OUTPUT:
+    Woof!
+    Meow!
+    Moo!
+
+}
+
+
+
+Polymorphism works with late binding.
+Late binding is the process where Dart waits until runtime to determine which overridden method implementation should be executed based on the object's actual type.  
+  ie: from the above example, the speak() method is overridden in each of the subclasses Dog(), Cat(), Cow(). Animal animal = new Dog();
+
+
+================== The two common forms of polymorphism ===================
+Type	                                Explanation
+Runtime polymorphism	                A method call executes the implementation belonging to the actual object.
+Compile-time polymorphism	            The operation or implementation is determined at compile time.
+
+
+In Dart, method overriding is the main example of runtime polymorphism.

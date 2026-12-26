@@ -25,6 +25,48 @@ void main() {
 }
 
 
+================================== E.g 1b ====================================
+
+enum Weekdays { Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday }
+
+class DisplayWeekDays {
+  
+  void checkDay(Weekdays weekday) {
+    switch (weekday) {
+      case Weekdays.Monday:
+        print("Monday");
+        break;
+      case Weekdays.Tuesday:
+        print("Tuesday");
+        break;
+      case Weekdays.Wednesday:
+        print("Wednesday");
+        break;
+      case Weekdays.Thursday:
+        print("Thursday");
+        break;
+      case Weekdays.Friday:
+        print("Friday");
+        break;
+      case Weekdays.Saturday:
+        print("Saturday");
+        break;
+      case Weekdays.Sunday:
+        print("Sunday");
+        break;
+    }
+  }
+
+}
+
+void main() {
+  DisplayWeekDays displayWeekDays = new DisplayWeekDays();
+  displayWeekDays.checkDay(Weekdays.Friday);
+}
+
+
+
+
 ================================== E.g 2 ====================================
 
 

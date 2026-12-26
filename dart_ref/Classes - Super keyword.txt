@@ -1,0 +1,76 @@
+=============== The super keyword in Dart ===================
+The super keyword allows a child class to access members of its parent class.
+Think of it as saying: I want to access something defined in my parent class.
+
+There are three important ways you'll commonly use super:
+    1. Calling a parent class method.
+    2. Accessing a parent class property.
+    3. Calling a parent class constructor.
+
+
+-------- 1. Using super to call a parent method ---------------
+
+class Animal {
+  void eat() {
+    print("Animal is eating");
+  }
+}
+
+class Dog extends Animal {
+  void eat() {
+    super.eat();
+    print("Dog is eating");
+  }
+}
+
+void main() {
+  Dog dog = new Dog();
+  dog.eat();
+}
+
+Output: Animal is eating
+        Dog is eating
+
+
+-------- 2. Using super to access a parent property ---------------
+
+class Person {
+  String name = "John Doe";
+}
+
+class Student extends Person {
+  void display() {
+    print("Username name is: ${super.name}");
+  }
+}
+
+
+void main() {
+  Student student1 = new Student();
+  student1.display();
+}
+
+
+
+
+-------- 3. Using super with constructors ---------------
+
+class Person {
+  String name;
+  int age;
+
+  Person(this.name, this.age);
+}
+
+
+class Student extends Person {
+  String school;
+
+  Student (this.school, String name, int age): super(name, age);
+  Student (this.school, super.name, super.age);                       // Alternative and modern method
+}
+
+void main() {
+  Student student = new Student("SchoolName1", "Thomas", 14);
+  print(student.name);
+}

@@ -1,10 +1,10 @@
 NB: We have; 
         named constructors (2. named constructors), 
         and constructors with named parameters (ie Rectangle({required String name})).
-        as well as constructors with positional parameters ( Rectangle(this.length, this.width) ).
+        as well as constructors with positional parameters ( ie Rectangle(this.length, this.width) ).
 
 
-------- 1. Default constructor ----------
+============================ 1. Default constructor ============================
 This is the default constructor that takes the class name
 
 class Rectangle {
@@ -19,21 +19,7 @@ ie; Rectangle(10, 5);
 
 
 
-------- 2. named constructors ----------
-
-void main() {
-
-  Rectangle rectangle = Rectangle(10, 5);
-  Rectangle square = Rectangle.square(10);
-  Rectangle zero = Rectangle.zero();
-  Rectangle fromJson = Rectangle.fromJson({'length': 10.0, 'width': 5.0});
-
-  rectangle.printArea();
-  square.printArea();
-  zero.printArea();
-  fromJson.printArea();
-
-}
+============================ 2. named constructors ============================
 
 class Rectangle {
   double length;
@@ -60,16 +46,31 @@ class Rectangle {
 }
 
 
+void main() {
 
-------- 3. Factory constructors ----------
+  Rectangle rectangle = Rectangle(10, 5);
+  Rectangle square = Rectangle.square(10);
+  Rectangle zero = Rectangle.zero();
+  Rectangle fromJson = Rectangle.fromJson({'length': 10.0, 'width': 5.0});
 
-A factory constructor is a special Dart constructor that doesn't always create a new instance. Instead, it gives you full control over what object to return.
-You can:
-  Return a brand new instance
-  Return an existing (cached) instance
-  Return a subclass instance
-  Return null (if the type is nullable)
+  rectangle.printArea();
+  square.printArea();
+  zero.printArea();
+  fromJson.printArea();
 
+}
+
+
+
+============================ 3. Factory constructors ============================
+A factory constructor is a special constructor that gives you more control over object creation.
+Unlike a normal constructor, a factory constructor does not necessarily create a new instance every time it is called.
+
+It can:
+  - Return an existing object.
+  - Return a new object created elsewhere.
+  - Decide which object to return based on certain conditions.
+  - Convert data into an object.
 
 --------------------- Regular vs Factory Constructor -------------
 Regular constructor:
@@ -81,7 +82,6 @@ Factory constructor:
   The factory constructor can return an existing instance or a new instance. It does not always create a new instance.
   Uses return
   Does not use the this keyword
-
 
 
 ---------- Example 1 (Return a brand new instance depending on the parameters passed) ----------
@@ -115,14 +115,11 @@ void main(){
 class User {
   final String userName;
   final String password;
+  
+  User(this.userName, this.password);             // Regular constructor
 
-  // Regular constructor
-  User(this.userName, this.password);
+  static final Map<String, User> _cache = {};       // Static cache to store created users
 
-  // Static cache to store created users
-  static final Map<String, User> _cache = {};
-
-  // Factory constructor
   factory User.fromCache(String name, String pwd) {
     if (_cache.containsKey(name)) {
       print('Returning cached user: $name');
@@ -139,4 +136,40 @@ void main() {
   final u1 = User.fromCache('alice', 'pass1'); // Creates & caches
   final u2 = User.fromCache('alice', 'newpass'); // Returns cached u1
   print(identical(u1, u2)); // true
+}
+
+
+----------- Example 3 (Singleton) ----------
+Singlton ia class that can only have one instance.
+
+class Database {
+  static final Database _instance = Database._internal();
+
+  factory Database() {
+    return _instance;
+  }
+  Database._internal();
+}
+
+void main() {
+  Database db1 = Database();
+  Database db2 = Database();
+
+  print(identical(db1, db2));           // true
+}
+
+
+============================ 4. Constant constructors ============================
+Constant constructors allow you to create objects whose values are known at compile time and whose state is immutable.
+This is particularly useful in Flutter, where you'll frequently encounter const widgets.
+
+class Point {
+  final int x;
+  final int y;
+
+  const Point(this.x, this.y);
+}
+
+void main() {
+  const Point point = const Point(10, 20);            // The object is immutable: you cannot change x or y after creation.
 }

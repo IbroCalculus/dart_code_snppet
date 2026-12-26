@@ -87,6 +87,19 @@ int square(int number) => number * number;
 print(square(5));
 
 
+============================== Lambda (Anonymous Function) ==========================
+
+int Function(int, int) sum2 = (int num1, int num2) {
+  return num1 + num2;
+};
+
+var sum2 = (int num1, int num2) {
+  return num1 + num2;
+};
+
+int Function(int, int) sum2 = (int num1, int num2) => num1 + num2;
+
+
 
 ================================== RETURNING A FUNCTION IN A FUNCTION ====================
 
@@ -103,7 +116,7 @@ Function getFunction() {
   return greet;
 }
 
----------------------- Similarly (Anonymous function) ------------------
+---------------------- Similarly (Anonymous or lambda function) ------------------
 
 void main() {
   var fn = getFunction();

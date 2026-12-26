@@ -1,0 +1,27 @@
+
+====================== Closure in Dart ======================
+
+In Dart, a closure is a function object that remembers and accesses variables from its surrounding scope, even after that outer function has finished running.
+Normally, when a function finishes executing, its local variables are destroyed. A closure "closes over" those variables, keeping them alive in memory so the inner function can continue reading and modifying them later.
+
+
+----------- Example -----------
+Function createCounter() {
+  int count = 0;                                    // A local variable inside createCounter
+
+                                                    // Returning an inner function (the closure)
+  return () {
+    count++;                                        // Accessing and modifying 'count' from the outer scope
+    print('Count is: $count');
+  };
+}
+
+void main() {
+  
+  final myCounter = createCounter();                // createCounter() runs and finishes here, returning the inner function
+
+                                                    // Even though createCounter() is done, 'count' is still remembered!
+  myCounter(); // Output: Count is: 1
+  myCounter(); // Output: Count is: 2
+  myCounter(); // Output: Count is: 3
+}

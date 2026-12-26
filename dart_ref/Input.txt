@@ -1,7 +1,10 @@
 
+import 'dart:io';
+
   print("Enter your first name: ");
   var fName = stdin.readLineSync();	// Get input as string
-  int fNum = int.parse(stdin.readLineSync()!); // Cast string input to int
+  int fNum = int.parse(stdin.readLineSync()!);      // Cast string input to int
+  int fNum = double.parse(stdin.readLineSync()!);   // Cast string input to double
 
   print("Enter your age: ");
   var sName = stdin.readLineSync();

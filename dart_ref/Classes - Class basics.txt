@@ -1,0 +1,67 @@
+======================== OOP (Object Oriented Programming) Basics ========================
+OOP allows us to organise related data and functionality into objects using classes.
+
+class User {
+  String name;
+  int age;
+
+  User(this.name, this.age);
+
+  void introduce() {
+    print("My name is $name and I am $age years old.");
+  }
+}
+
+void main() {
+  User user1 = User("Ibrahim", 30);
+  User user2 = User("Ahmed", 25);
+
+  user1.introduce();
+  user2.introduce();
+}
+
+
+------------------------ The four pillars of OOP ------------------------
+Encapsulation: Protecting internal data and controlling access.
+Abstraction: Hiding implementation complexity.
+Inheritance: Reusing and extending existing class behaviour.
+Polymorphism: Different objects responding differently to the same operation.
+
+
+
+------------------------ How to create a class (Generic class with no modifiers) --------------------------
+
+class Person{
+
+  String name;                                                                          // Instance variables
+  int age;
+  bool isMarried;
+
+  static String country = "Nigeria";                                                    // Static variable                  
+
+  // Person(required this.name, required this.age, required this.isMarried);            // Constructor with positional arguments
+  Person({required this.name, required this.age, required this.isMarried});             // Constructor with named arguments
+
+
+  void printDetails(){                                                                  // Instance method
+    print("Name: $name, Age: $age, Is Married: $isMarried");
+  }
+
+  @override
+  String toString() {
+    return 'Person{name: $name, age: $age, isMarried: $isMarried}';
+  }
+
+}
+
+
+void main() {
+
+    Person person = Person(name: "John", age: 30, isMarried: true);
+    print(person);                                                                          // Person{name: John, age: 30, isMarried: true} 
+    print(person.name);                                                                     // John
+    person.printDetails();                                                                  // Name: John, Age: 30, Is Married: true
+
+    print("Country: ${Person.country}");                                                    // Country: Nigeria
+    
+}

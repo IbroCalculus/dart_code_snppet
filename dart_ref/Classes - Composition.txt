@@ -1,0 +1,35 @@
+================== Composition: HAS-A relationship =================
+Composition means a class contains or uses an object of another class to perform its responsibilities.
+
+Imagine a car has an engine. A Car is not an Engine. Rather, a Car has an Engine.
+
+Composition makes it easier to replace one implementation with another. It is not tighly coupled like inheritance.
+
+-----------------------------------
+
+class Engine {
+  void start() {
+    print('Engine started');
+  }
+}
+
+
+class Car {
+  final Engine engine;
+
+  Car(this.engine);
+
+  void startCar() {
+    engine.start();
+    print('Car is ready');
+  }
+
+}
+
+
+void main() {
+  Engine engine1 = new Engine();
+  Car car1 = new Car(engine1);
+
+  car1.startCar();
+}

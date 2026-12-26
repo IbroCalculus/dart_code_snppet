@@ -5,26 +5,27 @@ Abstraction: The process of hiding unnecessary details and showing only the esse
 
 Think about a car:
   You know how to:
-  start the engine
-  accelerate
-  brake
+    start the engine
+    accelerate
+    brake
 
 You don't need to know:
-  how fuel is injected
-  how spark plugs work
-  how the transmission operates
+    how fuel is injected
+    how spark plugs work
+    how the transmission operates
 
 The car exposes a simple interface and hides the complexity. That's abstraction.  
 
-============== Abstraction in Dart =============
-Dart provides abstraction mainly through:
-  Abstract classes
-  Interfaces (every class is an interface in Dart)
+Abstraction means creating a blueprint that defines what a class should do, without spelling out exactly how it does it yet. We use abstract class for this.
+
+Dart provides abstraction mainly through:  Abstract classes and Interfaces (every class is an interface in Dart)
 
 
 ------------ Abstraction vs Encapsulation -----------
 Abstraction is the process of hiding the implementation details and showing only the functionality to the user. (ie using abstract classes and interfaces)
+
 Encapsulation is the process of hiding the data and showing only the functionality to the user. (ie using private variables and getters and setters)
+Encapsulation is protecting an object's internal data by keeping its variables private and only allowing safe access through public methods like getters and setters.
 
 For Abstraction, check "Classes - abstract class.txt"
 For Encapsulation, check "Classes - private class.txt"
@@ -37,36 +38,37 @@ In other words;
 =================================================================================================
 
 -------------------- Encapsulation --------------------
+NB: More in "Classes - private class.txt". Also using getters and setters
 
 Encapsulation means hiding an object's internal data and protecting it from being messed with directly from the outside. In Dart, we do this by starting a variable or method name with an underscore (_), which makes it private to that library/file.
 
 
 class CoffeeMachine {
+  
+  int _waterAmount = 100;                       // The underscore makes these private. Outside files can't touch them directly!
+  
+  void _heatWater() {                           // This method is private. It can only be called from inside the class.
+    print("Heating water to 90°C...");
+  }
 
-  // The underscore makes these private. Outside files can't touch them directly!
-  int _waterAmount = 100; 
-
-  // A public method (the "button" the user presses)
-  void brew() {
+  void brew() {                                 // But they can still call this method.   
     if (_waterAmount > 20) {
       _heatWater();
       _waterAmount -= 20;
       print("Here is your coffee!");
     }
   }
-
-  // A private helper method hidden inside the machine
-  void _heatWater() {
-    print("Heating water to 90°C...");
-  }
-
 }
 
 Why it matters: 
   If _waterAmount wasn't private, another developer could accidentally write machine.waterAmount = -500; somewhere else in the app, crashing the system. Encapsulation prevents that.
 
 
+
+
+
 -------------------- Abstraction (Hiding the Complexity) --------------------
+Abstraction is the OOP principle of hiding implementation details and exposing essential functionality. One way to achieve it is by creating an abstract class that defines methods its subclasses must implement.
 
 The Analogy: When you want an espresso, you press the "Espresso" button. You don't need to know the exact water pressure, the mathematical formula for the grind size, or the electrical voltage required. The machine hides that complex implementation behind a simple interface.
 
@@ -74,8 +76,9 @@ In Dart: Abstraction means creating a blueprint that defines what a class should
 
 
 // This is a generic blueprint. You can't create a generic "Appliance".
+
 abstract class Appliance {
-  void turnOn(); // No body! Just a promise that children will implement this.
+  void turnOn();                                  // No body! Just a promise that children will implement this.
 }
 
 class Blender extends Appliance {

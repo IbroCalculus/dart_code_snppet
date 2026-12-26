@@ -1,0 +1,62 @@
+================= First-Class Functions in Dart ==================
+A first-class function is a function that a programming language treats like any other variable or value. Meaning it can be assigned to a variable, passed as an argument, returned from another function, and stored in data structures.
+
+In Dart, functions are first-class objects (or first-class citizens), meaning they are treated like any other value or data type, such as an int or String. Because Dart is a true object-oriented language, every function is actually an object with the type Function.
+
+This gives you four main capabilities:
+
+=== 1. Functions can be assigned to variables. ===
+---------- Example ----------
+void greet(String name) {
+  print('Hello, $name!');
+}
+
+void main() {  
+  var sayHello = greet;                                                     // Store the function in a variable (without parentheses)
+  sayHello('Dash');                     // Output: Hello, Dash!             // Call the function through the variable
+}
+
+
+
+=== 2. Functions can be passed as arguments to other functions. ===
+---------- Example ----------
+void greet(String name, void Function(String) callback) {
+  callback('Hello, $name!');
+}
+
+ void main() {
+  greet('Dash', (message) {
+    print(message);                     // Output: Hello, Dash!
+  });
+}
+
+
+
+
+=== 3. Functions can be returned from other functions. ===
+---------- Example ----------
+Function createGreeter(String name) {               // NB: Function is a data type. Return a data of type Function.
+  return (String message) {
+    print('$message, $name!');
+  };
+}
+
+
+void main() {
+  var greeter = createGreeter('Dash');
+  greeter('Hello');                             // Output: Hello, Dash!
+}
+
+
+=== 4. Functions can be stored in data structures (such as a List or Map). ===
+---------- Example ----------
+void sayHi() => print('Hi!');
+void sayBye() => print('Bye!');
+
+void main() {
+  var actions = [sayHi, sayBye];
+  actions[0]();
+  actions[1]();
+}
+
+

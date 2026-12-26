@@ -1,3 +1,79 @@
+NB:
+
+Term	                Correct understanding
+Abstraction	          Hiding implementation complexity
+Abstract class	      A class that cannot be instantiated directly and can define abstract and concrete members
+Interface	            A contract specifying what implementing classes must provide
+implements	          Dart keyword used to implement an interface
+
+
+================== Interfaces in Dart ==================
+An interface is a contract that specifies the members a class must implement.
+In Dart, every class implicitly defines an interface. You use implements to implement that interface.
+
+An interface defines a contract that a class must fulfil.
+In simple terms, an interface tells a class: "If you want to implement me, you must provide these methods and properties."
+
+It defines what a class must do, not necessarily how it should do it.
+
+Working with interface, we use the keyword implements:
+ie class StudentInfo implements PersonInfo{ 
+} 
+
+
+------------- Example ----------------
+
+--- 1. Using an abstract class as an interface ---
+
+abstract class Payment {
+  void pay(double amount);
+}
+
+class BankTransfer implements Payment {
+  @override
+  void pay(double amount) {
+    print("Processing bank transfer");
+  }
+}
+
+Here:
+  - Payment is an abstract class.
+  - Payment also serves as an interface.
+  - BankTransfer implements the interface.
+  - pay() is the required contract member.
+
+
+
+--- 2. Using an ordinary class as an interface ---
+class Payment {
+  void pay(double amount) {
+    print("Default payment processing");
+  }
+
+  void cancel() {
+    print("Payment cancelled");
+  }
+}
+
+
+import 'payment.dart';
+
+class BankTransfer implements Payment {
+  @override
+  void pay(double amount) {
+    print("Processing bank transfer of ₦$amount");
+  }
+
+  @override
+  void cancel() {
+    print("Bank transfer cancelled");
+  }
+}
+
+
+
+-------------
+
 Every normal class is secretly an interface.
 By default, if you create a class called Vehicle, another developer can extend Vehicle (inheritance) OR they can implement Vehicle (interface).
 

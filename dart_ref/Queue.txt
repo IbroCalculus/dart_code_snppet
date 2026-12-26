@@ -1,0 +1,18 @@
+=================== Queue in Dart ==================
+A Queue is a collection that follows the FIFO (First In, First Out) principle.
+This means the first element you put into the Queue is the first element that comes out.
+
+-------------- Example ----------------
+import 'dart:collection';
+
+void main() {
+  Queue<String> students = Queue();
+
+  students.add("Ibrahim");
+  students.add("Ahmed");
+  students.add("Musa");
+
+  print(students);
+}
+
+OUTPUT: {Ibrahim, Ahmed, Musa}

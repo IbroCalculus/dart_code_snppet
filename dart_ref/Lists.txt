@@ -1,3 +1,12 @@
+
+===================== List, Array, Vector =====================
+  - List: Dart's built-in ordered collection.
+  - Array: A general programming concept for storing multiple values in indexed positions.
+  - Vector: A dynamically resizable sequence in some programming languages, such as C++.
+
+In Dart, you will primarily use Lists. Dart doesn't have a separate built-in Array or Vector type like some other languages.
+
+
 ------------ List methods and properties ------------
 
 List<String> names = [];                // It creates an empty list.

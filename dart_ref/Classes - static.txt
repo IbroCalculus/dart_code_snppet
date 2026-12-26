@@ -1,3 +1,9 @@
+=============== Static Variables in Dart ================
+A static variable belongs to the class itself, not to individual objects (instances).
+
+
+
+---------------
 
 void main() {
   

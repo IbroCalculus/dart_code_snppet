@@ -11,6 +11,17 @@ class User2 {
   set name(String name) {
     _name = name;
   }
+
+  // Private method
+  void _displayMessage() {
+    print("Hello, my name is $_name");
+  }
+
+  // Public method that uses the private method
+  void introduce() {
+    _displayMessage();
+  }
+
 }
 
 --------------- main.dart  ----------------
@@ -20,4 +31,6 @@ void main(){
   print(user2.name);
   user2.name = "kiki";
   print(user2.name);
+   
+  user2.introduce();    // Calling public method
 }

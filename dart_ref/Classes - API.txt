@@ -1,0 +1,38 @@
+=================== What is an API? ===================
+An API (Application Programming Interface) is the set of publicly accessible members through which other code interacts with a component.
+Other developers can use an API to interact with your code.
+
+For a Dart class, its API includes public:
+    - Constructors
+    - Methods
+    - Getters and setters
+    - Fields
+    - Static members
+
+---------------- Example ----------------
+class BankAccount {
+  double _balance = 100000;
+
+  double get balance => _balance;
+
+  void deposit(double amount) {
+    if (amount <= 0) {
+      throw ArgumentError('Invalid amount');
+    }
+
+    _balance += amount;
+  }
+
+  void withdraw(double amount) {
+    if (amount <= 0 || amount > _balance) {
+      throw StateError('Invalid withdrawal');
+    }
+
+    _balance -= amount;
+  }
+}
+
+The public API is:
+    - balance
+    - deposit()
+    - withdraw()

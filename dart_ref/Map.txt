@@ -1,3 +1,8 @@
+============= Map in Dart ==================
+A Map is a collection that stores data as key-value pairs.
+
+
+--------------------- Example ------------------
 
   Map<String, String> details = {		// <String, String> is optional
     "fName" : "Ibrahim",
